@@ -43,7 +43,7 @@ module "autoscaling" {
 
   create_launch_template  = false
   launch_template_id      = aws_launch_template.this.id
-  launch_template_version = "$Latest"
+  launch_template_version = tostring(aws_launch_template.this.latest_version)
 
   vpc_zone_identifier = var.subnet_ids
   min_size            = 0
@@ -51,7 +51,7 @@ module "autoscaling" {
   desired_capacity    = var.desired_capacity
   health_check_type   = "EC2"
 
-  # Replace the instance when the launch template changes, for example a new AMI.
+  # A new template version changes the group's version, which starts this refresh; "$Latest" never would.
   instance_refresh = {
     strategy = "Rolling"
     preferences = {
